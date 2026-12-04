@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>应用门户 - 智慧能源管理平台</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <style>
+        .portal-body {
+            background: linear-gradient(180deg, #f0f7ff 0%, #f7faff 240px, var(--bg-page) 100%);
+            min-height: 100vh;
+        }
+        .portal-main {
+            padding: 28px 36px 48px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .welcome-banner {
+            background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+            color: #fff;
+            border-radius: 12px;
+            padding: 26px 32px;
+            margin-bottom: 28px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(24, 144, 255, 0.18);
+        }
+        .welcome-banner::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px);
+            background-size: 36px 36px;
+            pointer-events: none;
+        }
+        .welcome-banner::after {
+            content: '';
+            position: absolute;
+            right: -60px; top: -60px;
+            width: 240px; height: 240px;
+            background: radial-gradient(circle, rgba(255,255,255,0.18), transparent 70%);
+        }
+        .welcome-row { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 1; }
+        .welcome-text h1 { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+        .welcome-text .date { font-size: 13px; opacity: 0.86; }
+        .welcome-stats { display: flex; gap: 36px; }
+        .stat-item { text-align: center; }
+        .stat-num { font-size: 26px; font-weight: 700; line-height: 1.1; }
+        .stat-label { font-size: 12px; opacity: 0.86; margin-top: 4px; }
+
+        .category-section { margin-bottom: 30px; }
+        .category-section .cat-head {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .cat-icon {
+            width: 44px; height: 44px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            color: #fff;
+        }
+        .cat-icon.cat-asset   { background: linear-gradient(135deg, #1890ff, #096dd9); }
+        .cat-icon.cat-scene   { background: linear-gradient(135deg, #52c41a, #389e0d); }
+        .cat-icon.cat-platform{ background: linear-gradient(135deg, #722ed1, #531dab); }
+        .cat-title h3 { font-size: 18px; font-weight: 600; color: var(--text-primary); line-height: 1.2; }
+        .cat-title p { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+        .cat-tag {
+            margin-left: auto;
+            padding: 4px 10px;
+            background: var(--primary-bg);
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 500;
+            border-radius: 12px;
+        }
+
+        .app-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 18px;
+        }
+        .app-tile {
+            background: #fff;
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 22px 22px 20px;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .app-tile:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(24, 144, 255, 0.14);
+            border-color: var(--primary-light);
+        }
+        .app-tile.disabled {
+            opacity: 0.78;
+            cursor: not-allowed;
+        }
+        .app-tile.disabled:hover {
+            transform: none;
+            box-shadow: none;
+            border-color: var(--border-light);
+        }
+        .tile-head {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+        .tile-icon {
+            width: 48px; height: 48px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .tile-icon.t-asset-trace   { background: linear-gradient(135deg, #1890ff, #69c0ff); }
+        .tile-icon.t-asset-central { background: linear-gradient(135deg, #13c2c2, #08979c); }
+        .tile-icon.t-vpp           { background: linear-gradient(135deg, #52c41a, #95de64); }
+        .tile-icon.t-trade         { background: linear-gradient(135deg, #fa8c16, #ffc069); }
+        .tile-icon.t-zero          { background: linear-gradient(135deg, #00b96b, #52c41a); }
+        .tile-icon.t-data          { background: linear-gradient(135deg, #722ed1, #b37feb); }
+        .tile-icon.t-sys           { background: linear-gradient(135deg, #1890ff, #096dd9); }
+        .tile-meta h4 {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+        .tile-meta .tile-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        .tile-status.open { background: #f6ffed; color: #52c41a; }
+        .tile-status.building { background: #fff7e6; color: #fa8c16; }
+        .tile-status.building::before {
+            content: '';
+            width: 6px; height: 6px;
+            background: #fa8c16;
+            border-radius: 50%;
+            animation: blink 1.4s ease-in-out infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+        .tile-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            min-height: 40px;
+            margin-bottom: 16px;
+        }
+        .tile-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 14px;
+            border-top: 1px dashed var(--border-light);
+        }
+        .tile-meta-info {
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .tile-meta-info i { color: var(--text-secondary); }
+        .tile-enter {
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: gap 0.2s;
+        }
+        .app-tile:hover .tile-enter { gap: 8px; }
+        .app-tile.disabled .tile-enter { color: var(--text-secondary); }
+
+        .hot-badge {
+            position: absolute;
+            top: 14px; right: 14px;
+            background: linear-gradient(135deg, #ff4d4f, #ff7875);
+            color: #fff;
+            font-size: 10px;
+            padding: 2px 7px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        /* 顶部用户区增强 */
+        .top-header .back-link {
+            color: var(--text-regular);
+            text-decoration: none;
+            font-size: 13px;
+            padding: 6px 14px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .top-header .back-link:hover {
+            background: var(--primary-bg-light);
+            color: var(--primary);
+        }
+        .top-header .logout-link {
+            color: var(--text-regular);
+            font-size: 13px;
+            padding: 6px 14px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: transparent;
+            border: 1px solid var(--border);
+            cursor: pointer;
+        }
+        .top-header .logout-link:hover {
+            background: #fff1f0;
+            color: #ff4d4f;
+            border-color: #ffccc7;
+        }
+        .top-header .user-name-line {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+        .top-header .user-name-line .greet {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+        .top-header .user-name-line .name {
+            font-size: 13px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+        .top-header .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .top-header .divider-v {
+            width: 1px; height: 22px;
+            background: var(--border-light);
+        }
+    </style>
+</head>
+<body class="portal-body">
+    <!-- 顶部导航 -->
+    <header class="top-header">
+        <div class="header-left">
+            <div class="logo">
+                <i class="fa fa-bolt"></i>
+                <span>智慧能源管理平台</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="header-notice">
+                <i class="fa fa-bell"></i>
+                <span class="badge">3</span>
+            </div>
+            <div class="divider-v"></div>
+            <div class="header-user" id="headerUser">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=admin" alt="">
+                <div class="user-name-line">
+                    <span class="greet" id="greetText">下午好</span>
+                    <span class="name" id="userName">管理员</span>
+                </div>
+            </div>
+            <button class="logout-link" id="btn-logout">
+                <i class="fa fa-sign-out"></i> 退出登录
+            </button>
+        </div>
+    </header>
+
+    <main class="portal-main">
+        <!-- 欢迎横幅 -->
+        <div class="welcome-banner">
+            <div class="welcome-row">
+                <div class="welcome-text">
+                    <h1 id="welcomeTitle">欢迎回来，管理员</h1>
+                    <div class="date" id="dateText"></div>
+                </div>
+                <div class="welcome-stats">
+                    <div class="stat-item">
+                        <div class="stat-num">7</div>
+                        <div class="stat-label">已接入应用</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-num">1</div>
+                        <div class="stat-label">待办事项</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-num">12</div>
+                        <div class="stat-label">系统消息</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 资产运营类 -->
+        <section class="category-section">
+            <div class="cat-head">
+                <div class="cat-icon cat-asset"><i class="fa fa-database"></i></div>
+                <div class="cat-title">
+                    <h3>资产运营类</h3>
+                    <p>面向资产全生命周期的运营与溯源管理</p>
+                </div>
+                <span class="cat-tag">2 个应用</span>
+            </div>
+            <div class="app-cards" id="cat-asset"></div>
+        </section>
+
+        <!-- 场景应用类 -->
+        <section class="category-section">
+            <div class="cat-head">
+                <div class="cat-icon cat-scene"><i class="fa fa-bolt"></i></div>
+                <div class="cat-title">
+                    <h3>场景应用类</h3>
+                    <p>聚焦电力交易、虚拟电厂、零碳园区等业务场景</p>
+                </div>
+                <span class="cat-tag">3 个应用</span>
+            </div>
+            <div class="app-cards" id="cat-scene"></div>
+        </section>
+
+        <!-- 平台管理类 -->
+        <section class="category-section">
+            <div class="cat-head">
+                <div class="cat-icon cat-platform"><i class="fa fa-cubes"></i></div>
+                <div class="cat-title">
+                    <h3>平台管理类</h3>
+                    <p>平台级数据治理与系统管理能力</p>
+                </div>
+                <span class="cat-tag">2 个应用</span>
+            </div>
+            <div class="app-cards" id="cat-platform"></div>
+        </section>
+    </main>
+
+    <!-- Toast -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // 鉴权：未登录则跳回登录页
+        (function auth() {
+            if (localStorage.getItem('wb_authed') !== '1') {
+                window.location.replace('login.html');
+            }
+        })();
+
+        // 应用数据
+        const apps = {
+            asset: [
+                {
+                    id: 'asset-trace',
+                    name: '资产溯源平台',
+                    icon: 'fa fa-link',
+                    iconClass: 't-asset-trace',
+                    desc: '资产全生命周期溯源，支持采购、建设、运维、退役各阶段追踪',
+                    status: 'building',
+                    visits: '320+',
+                    href: null
+                },
+                {
+                    id: 'asset-central',
+                    name: '集中运营平台',
+                    icon: 'fa fa-cogs',
+                    iconClass: 't-asset-central',
+                    desc: '多项目集中监控、统一调度与告警处理',
+                    status: 'building',
+                    visits: '180+',
+                    href: null
+                }
+            ],
+            scene: [
+                {
+                    id: 'vpp',
+                    name: '虚拟电厂',
+                    icon: 'fa fa-plug',
+                    iconClass: 't-vpp',
+                    desc: '聚合分布式资源参与电网调峰调频和电力市场',
+                    status: 'building',
+                    visits: '95+',
+                    href: null
+                },
+                {
+                    id: 'trade',
+                    name: '电力交易',
+                    icon: 'fa fa-exchange',
+                    iconClass: 't-trade',
+                    desc: '中长期、现货、辅助服务等多市场统一交易管理',
+                    status: 'building',
+                    visits: '76+',
+                    href: null
+                },
+                {
+                    id: 'zero',
+                    name: '零碳园区',
+                    icon: 'fa fa-leaf',
+                    iconClass: 't-zero',
+                    desc: '园区碳排放核算、减排路径规划与碳资产管理',
+                    status: 'building',
+                    visits: '54+',
+                    href: null
+                }
+            ],
+            platform: [
+                {
+                    id: 'data',
+                    name: '数据管理平台',
+                    icon: 'fa fa-server',
+                    iconClass: 't-data',
+                    desc: '主数据管理、数据质量、血缘追溯与指标体系',
+                    status: 'building',
+                    visits: '128+',
+                    href: null
+                },
+                {
+                    id: 'sys',
+                    name: '系统管理平台',
+                    icon: 'fa fa-cube',
+                    iconClass: 't-sys',
+                    desc: '用户、角色、权限、应用、菜单等系统级配置',
+                    status: 'open',
+                    visits: '540+',
+                    href: 'index.html',
+                    hot: true
+                }
+            ]
+        };
+
+        // 渲染应用卡片
+        function renderCard(app) {
+            const isOpen = app.status === 'open';
+            const statusText = isOpen ? '已开通' : '建设中';
+            return `
+                <div class="app-tile ${isOpen ? '' : 'disabled'}" data-app="${app.id}" data-href="${app.href || ''}">
+                    ${app.hot ? '<div class="hot-badge">HOT</div>' : ''}
+                    <div class="tile-head">
+                        <div class="tile-icon ${app.iconClass}"><i class="${app.icon}"></i></div>
+                        <div class="tile-meta">
+                            <h4>${app.name}</h4>
+                            <span class="tile-status ${app.status}">${statusText}</span>
+                        </div>
+                    </div>
+                    <div class="tile-desc">${app.desc}</div>
+                    <div class="tile-foot">
+                        <div class="tile-meta-info">
+                            <i class="fa fa-eye"></i> 访问 ${app.visits}
+                        </div>
+                        <div class="tile-enter">
+                            ${isOpen ? '进入应用' : '敬请期待'}
+                            <i class="fa fa-${isOpen ? 'arrow-right' : 'clock-o'}"></i>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        document.getElementById('cat-asset').innerHTML    = apps.asset.map(renderCard).join('');
+        document.getElementById('cat-scene').innerHTML    = apps.scene.map(renderCard).join('');
+        document.getElementById('cat-platform').innerHTML = apps.platform.map(renderCard).join('');
+
+        // 卡片点击
+        document.querySelectorAll('.app-tile').forEach(tile => {
+            tile.addEventListener('click', () => {
+                const id = tile.dataset.app;
+                const href = tile.dataset.href;
+                if (href) {
+                    showToast('正在进入 ' + apps.platform.find(a => a.id === 'sys').name + '...', 'success');
+                    setTimeout(() => window.location.href = href, 360);
+                } else {
+                    const name = tile.querySelector('h4').textContent;
+                    showToast(`「${name}」功能开发中，敬请期待`, 'info');
+                }
+            });
+        });
+
+        // 退出登录
+        document.getElementById('btn-logout').addEventListener('click', () => {
+            if (!confirm('确认退出登录？')) return;
+            localStorage.removeItem('wb_authed');
+            localStorage.removeItem('wb_user');
+            window.location.replace('login.html');
+        });
+
+        // 用户名与欢迎语
+        const user = localStorage.getItem('wb_user') || '管理员';
+        document.getElementById('userName').textContent = user;
+        document.getElementById('welcomeTitle').textContent = '欢迎回来，' + user;
+
+        const hour = new Date().getHours();
+        const greet = hour < 6 ? '凌晨好' : hour < 12 ? '上午好' : hour < 14 ? '中午好' : hour < 18 ? '下午好' : '晚上好';
+        document.getElementById('greetText').textContent = greet;
+
+        const now = new Date();
+        const week = ['日','一','二','三','四','五','六'][now.getDay()];
+        const pad = n => String(n).padStart(2, '0');
+        document.getElementById('dateText').textContent =
+            `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} 周${week}  ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+        // Toast
+        function showToast(text, type) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast toast-' + (type || 'info');
+            const iconMap = { success: 'check-circle', error: 'exclamation-circle', warning: 'exclamation-triangle', info: 'info-circle' };
+            toast.innerHTML = `<i class="fa fa-${iconMap[type] || 'info-circle'}"></i><span>${text}</span>`;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.add('show'));
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 2400);
+        }
+
+        // 系统管理平台卡片键盘可达
+        document.querySelectorAll('.app-tile').forEach(tile => {
+            tile.tabIndex = 0;
+            tile.addEventListener('keydown', e => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tile.click(); }
+            });
+        });
+    </script>
+</body>
+</html>

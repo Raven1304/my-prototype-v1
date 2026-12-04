@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统管理平台</title>
+    <script>
+        // 鉴权：未登录则跳到登录页
+        if (localStorage.getItem('wb_authed') !== '1') {
+            window.location.replace('login.html');
+        }
+    </script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <style>
+        .top-header .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .top-header .portal-link,
+        .top-header .logout-link {
+            color: var(--text-regular);
+            font-size: 13px;
+            padding: 6px 14px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            background: transparent;
+            border: 1px solid var(--border);
+            cursor: pointer;
+        }
+        .top-header .portal-link:hover {
+            background: var(--primary-bg-light);
+            color: var(--primary);
+            border-color: var(--primary-light);
+        }
+        .top-header .logout-link:hover {
+            background: #fff1f0;
+            color: #ff4d4f;
+            border-color: #ffccc7;
+        }
+        .top-header .header-divider {
+            width: 1px;
+            height: 22px;
+            background: var(--border-light);
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="top-header">
+        <div class="header-left">
+            <div class="logo">
+                <i class="fa fa-cube"></i>
+                <span>系统管理平台</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="header-search">
+                <i class="fa fa-search"></i>
+                <input type="text" placeholder="搜索菜单、功能...">
+            </div>
+            <div class="header-notice">
+                <i class="fa fa-bell"></i>
+                <span class="badge">3</span>
+            </div>
+            <div class="header-divider"></div>
+            <a class="portal-link" href="portal.html" id="btn-portal">
+                <i class="fa fa-th-large"></i> 返回门户
+            </a>
+            <button class="logout-link" id="btn-logout">
+                <i class="fa fa-sign-out"></i> 退出登录
+            </button>
+            <div class="header-divider"></div>
+            <div class="header-user">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=admin" alt="">
+                <span>管理员</span>
+                <i class="fa fa-caret-down"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主体区域 -->
+    <div class="main-container">
+        <!-- 左侧菜单 -->
+        <aside class="sidebar">
+            <nav class="sidebar-menu">
+                <div class="menu-section">
+                    <div class="menu-item active" data-page="company">
+                        <i class="fa fa-building"></i>
+                        <span>公司管理</span>
+                    </div>
+                    <div class="menu-item" data-page="department">
+                        <i class="fa fa-sitemap"></i>
+                        <span>部门管理</span>
+                    </div>
+                    <div class="menu-item" data-page="user">
+                        <i class="fa fa-user"></i>
+                        <span>用户管理</span>
+                    </div>
+                    <div class="menu-item" data-page="role">
+                        <i class="fa fa-users"></i>
+                        <span>角色管理</span>
+                    </div>
+                    <div class="menu-item" data-page="app">
+                        <i class="fa fa-th-large"></i>
+                        <span>应用管理</span>
+                    </div>
+                    <div class="menu-item" data-page="log">
+                        <i class="fa fa-file-text-o"></i>
+                        <span>日志管理</span>
+                    </div>
+                    <div class="menu-item" data-page="menu">
+                        <i class="fa fa-list"></i>
+                        <span>菜单管理</span>
+                    </div>
+                    <div class="menu-item" data-page="dict">
+                        <i class="fa fa-book"></i>
+                        <span>字典管理</span>
+                    </div>
+                    <div class="menu-item" data-page="faq">
+                        <i class="fa fa-question-circle"></i>
+                        <span>常见问题管理</span>
+                    </div>
+                    <div class="menu-item" data-page="message">
+                        <i class="fa fa-envelope"></i>
+                        <span>消息中心管理</span>
+                    </div>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- 右侧内容区 -->
+        <main class="content">
+            <!-- 面包屑 -->
+            <div class="breadcrumb">
+                <i class="fa fa-home"></i>
+                <span>系统管理</span>
+                <i class="fa fa-angle-right"></i>
+                <span class="current-page">公司管理</span>
+            </div>
+
+            <!-- 公司管理 -->
+            <div class="page-container active" id="page-company">
+                <div class="page-header">
+                    <h2>公司管理</h2>
+                    <p class="page-desc">管理集团各级省公司、项目公司、外部建设期EPC、委外运维单位、业主方等多类型公司信息</p>
+                </div>
+
+                <!-- 筛选区 -->
+                <div class="filter-card">
+                    <div class="filter-row">
+                        <div class="filter-item">
+                            <label>公司名称</label>
+                            <input type="text" placeholder="请输入公司名称">
+                        </div>
+                        <div class="filter-item">
+                            <label>公司类型</label>
+                            <select>
+                                <option>全部类型</option>
+                                <option>省公司</option>
+                                <option>项目公司</option>
+                                <option>外部建设期EPC</option>
+                                <option>委外运维单位</option>
+                                <option>业主方</option>
+                            </select>
+                        </div>
+                        <div class="filter-item">
+                            <label>状态</label>
+                            <select>
+                                <option>全部</option>
+                                <option>启用</option>
+                                <option>禁用</option>
+                            </select>
+                        </div>
+                        <div class="filter-actions">
+                            <button class="btn btn-primary"><i class="fa fa-search"></i> 查询</button>
+                            <button class="btn btn-default"><i class="fa fa-refresh"></i> 重置</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 工具栏 -->
+                <div class="toolbar">
+                    <button class="btn btn-primary" id="btn-add-company"><i class="fa fa-plus"></i> 新增公司</button>
+                    <button class="btn btn-default"><i class="fa fa-upload"></i> 批量导入</button>
+                    <button class="btn btn-default"><i class="fa fa-download"></i> 导出</button>
+                </div>
+
+                <!-- 表格 -->
+                <div class="table-card">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th><input type="checkbox"></th>
+                                <th>公司名称</th>
+                                <th>公司编码</th>
+                                <th>公司类型</th>
+                                <th>公司法人</th>
+                                <th>联系电话</th>
+                                <th>状态</th>
+                                <th>创建时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="company-tbody">
+                            <!-- 动态填充 -->
+                        </tbody>
+                    </table>
+                    <div class="pagination">
+                        <span class="pagination-info">共 12 条数据</span>
+                        <div class="pagination-controls">
+                            <button class="page-btn"><i class="fa fa-angle-left"></i></button>
+                            <button class="page-btn active">1</button>
+                            <button class="page-btn">2</button>
+                            <button class="page-btn">3</button>
+                            <button class="page-btn"><i class="fa fa-angle-right"></i></button>
+                        </div>
+                        <select class="page-size">
+                            <option>10 条/页</option>
+                            <option>20 条/页</option>
+                            <option>50 条/页</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 部门管理 -->
+            <div class="page-container" id="page-department">
+                <div class="page-header">
+                    <h2>部门管理</h2>
+                    <p class="page-desc">管理企业组织架构、部门层级，为权限分配、数据隔离提供基础</p>
+                </div>
+
+                <div class="department-layout">
+                    <!-- 左侧部门树 -->
+                    <div class="tree-card">
+                        <div class="tree-header">
+                            <h3>组织架构</h3>
+                            <button class="btn btn-sm btn-primary"><i class="fa fa-plus"></i> 新增</button>
+                        </div>
+                        <div class="tree-search">
+                            <input type="text" placeholder="搜索部门">
+                            <i class="fa fa-search"></i>
+                        </div>
+                        <div class="tree-content" id="department-tree">
+                            <!-- 树形结构 -->
+                        </div>
+                    </div>
+
+                    <!-- 右侧详情 -->
+                    <div class="detail-card">
+                        <div class="detail-header">
+                            <h3>技术研发部 - 部门详情</h3>
+                            <div class="detail-actions">
+                                <button class="btn btn-sm btn-primary"><i class="fa fa-plus"></i> 添加子部门</button>
+                                <button class="btn btn-sm btn-default"><i class="fa fa-edit"></i> 编辑</button>
+                                <button class="btn btn-sm btn-danger"><i class="fa fa-trash"></i> 删除</button>
+                            </div>
+                        </div>
+                        <div class="detail-info">
+                            <div class="info-row">
+                                <span class="info-label">部门名称：</span>
+                                <span>技术研发部</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">部门编码：</span>
+                                <span>DEPT-2024-001</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">所属公司：</span>
+                                <span>XX省公司</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">部门负责人：</span>
+                                <span>张三</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">成员人数：</span>
+                                <span>28 人</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">排序：</span>
+                                <span>10</span>
+                            </div>
+                        </div>
+                        <div class="detail-section">
+                            <h4>部门成员</h4>
+                            <table class="data-table compact">
+                                <thead>
+                                    <tr>
+                                        <th>姓名</th>
+                                        <th>用户名</th>
+                                        <th>岗位</th>
+                                        <th>手机号</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dept-member-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 用户管理 -->
+            <div class="page-container" id="page-user">
+                <div class="page-header">
+                    <h2>用户管理</h2>
+                    <p class="page-desc">管理全平台用户账号，包括新增、修改、停用、注销、密码重置、状态管理</p>
+                </div>
+
+                <div class="filter-card">
+                    <div class="filter-row">
+                        <div class="filter-item">
+                            <label>用户名</label>
+                            <input type="text" placeholder="请输入用户名">
+                        </div>
+                        <div class="filter-item">
+                            <label>姓名</label>
+                            <input type="text" placeholder="请输入姓名">
+                        </div>
+                        <div class="filter-item">
+                            <label>所属部门</label>
+                            <select>
+                                <option>全部部门</option>
+                                <option>技术研发部</option>
+                                <option>运营管理部</option>
+                                <option>财务管理部</option>
+                            </select>
+                        </div>
+                        <div class="filter-item">
+                            <label>状态</label>
+                            <select>
+                                <option>全部</option>
+                                <option>启用</option>
+                                <option>停用</option>
+                                <option>已注销</option>
+                            </select>
+                        </div>
+                        <div class="filter-actions">
+                            <button class="btn btn-primary"><i class="fa fa-search"></i> 查询</button>
+                            <button class="btn btn-default"><i class="fa fa-refresh"></i> 重置</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="toolbar">
+                    <button class="btn btn-primary" id="btn-add-user"><i class="fa fa-plus"></i> 新增用户</button>
+                    <button class="btn btn-default"><i class="fa fa-upload"></i> 批量导入</button>
+                    <button class="btn btn-success" id="btn-batch-role"><i class="fa fa-user-plus"></i> 批量分配角色</button>
+                    <button class="btn btn-warning"><i class="fa fa-key"></i> 密码重置</button>
+                    <button class="btn btn-danger"><i class="fa fa-ban"></i> 批量停用</button>
+                </div>
+
+                <div class="table-card">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th><input type="checkbox"></th>
+                                <th>用户名</th>
+                                <th>姓名</th>
+                                <th>所属公司</th>
+                                <th>所属部门</th>
+                                <th>岗位</th>
+                                <th>角色</th>
+                                <th>手机号</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="user-tbody"></tbody>
+                    </table>
+                    <div class="pagination">
+                        <span class="pagination-info">共 24 条数据</span>
+                        <div class="pagination-controls">
+                            <button class="page-btn"><i class="fa fa-angle-left"></i></button>
+                            <button class="page-btn active">1</button>
+                            <button class="page-btn">2</button>
+                            <button class="page-btn">3</button>
+                            <button class="page-btn"><i class="fa fa-angle-right"></i></button>
+                        </div>
+                        <select class="page-size">
+                            <option>10 条/页</option>
+                            <option>20 条/页</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 角色管理 -->
+            <div class="page-container" id="page-role">
+                <div class="page-header">
+                    <h2>角色管理</h2>
+                    <p class="page-desc">定义系统角色和业务角色，配置角色对应的应用、菜单、按钮、数据权限</p>
+                </div>
+
+                <div class="toolbar">
+                    <button class="btn btn-primary" id="btn-add-role"><i class="fa fa-plus"></i> 新增角色</button>
+                    <button class="btn btn-default"><i class="fa fa-cogs"></i> 权限配置</button>
+                </div>
+
+                <div class="table-card">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th><input type="checkbox"></th>
+                                <th>角色名称</th>
+                                <th>角色编码</th>
+                                <th>角色类型</th>
+                                <th>数据权限</th>
+                                <th>用户数</th>
+                                <th>状态</th>
+                                <th>创建时间</th>
+                                <th>备注</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="role-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 应用管理 -->
+            <div class="page-container" id="page-app">
+                <div class="page-header">
+                    <h2>应用管理</h2>
+                    <p class="page-desc">配置门户地址及门户具体应用的显隐，按应用分类进行管理</p>
+                </div>
+
+                <div class="toolbar">
+                    <button class="btn btn-primary" id="btn-add-app"><i class="fa fa-plus"></i> 新增应用</button>
+                </div>
+
+                <div id="app-category-container">
+                    <!-- 动态填充分类应用 -->
+                </div>
+            </div>
+
+            <!-- 日志管理 -->
+            <div class="page-container" id="page-log">
+                <div class="page-header">
+                    <h2>日志管理</h2>
+                    <p class="page-desc">支持登录日志和操作日志的查询查看导出</p>
+                </div>
+
+                <div class="tab-bar">
+                    <div class="tab-item active" data-tab="login">登录日志</div>
+                    <div class="tab-item" data-tab="operation">操作日志</div>
+                </div>
+
+                <div class="filter-card">
+                    <div class="filter-row">
+                        <div class="filter-item">
+                            <label>用户名</label>
+                            <input type="text" placeholder="请输入用户名">
+                        </div>
+                        <div class="filter-item">
+                            <label>操作模块</label>
+                            <select>
+                                <option>全部模块</option>
+                                <option>用户管理</option>
+                                <option>角色管理</option>
+                                <option>部门管理</option>
+                            </select>
+                        </div>
+                        <div class="filter-item">
+                            <label>状态</label>
+                            <select>
+                                <option>全部</option>
+                                <option>成功</option>
+                                <option>失败</option>
+                            </select>
+                        </div>
+                        <div class="filter-item">
+                            <label>时间范围</label>
+                            <input type="date">
+                        </div>
+                        <div class="filter-actions">
+                            <button class="btn btn-primary"><i class="fa fa-search"></i> 查询</button>
+                            <button class="btn btn-default"><i class="fa fa-refresh"></i> 重置</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="toolbar">
+                    <button class="btn btn-default"><i class="fa fa-download"></i> 导出日志</button>
+                    <button class="btn btn-danger"><i class="fa fa-trash"></i> 清空日志</button>
+                </div>
+
+                <div class="table-card">
+                    <table class="data-table">
+                        <thead id="log-thead">
+                            <tr>
+                                <th>日志编号</th>
+                                <th>用户名</th>
+                                <th>登录地点</th>
+                                <th>IP地址</th>
+                                <th>浏览器</th>
+                                <th>操作系统</th>
+                                <th>登录状态</th>
+                                <th>登录时间</th>
+                            </tr>
+                        </thead>
+                        <tbody id="log-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 菜单管理 -->
+            <div class="page-container" id="page-menu">
+                <div class="page-header">
+                    <h2>菜单管理</h2>
+                    <p class="page-desc">支持菜单配置，包含菜单名称的编辑及分配，可将菜单分配给指定公司</p>
+                </div>
+
+                <div class="toolbar">
+                    <button class="btn btn-primary"><i class="fa fa-plus"></i> 新增菜单</button>
+                    <button class="btn btn-default"><i class="fa fa-sort-amount-asc"></i> 展开/折叠</button>
+                </div>
+
+                <div class="table-card">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>菜单名称</th>
+                                <th>图标</th>
+                                <th>排序</th>
+                                <th>权限标识</th>
+                                <th>组件路径</th>
+                                <th>菜单类型</th>
+                                <th>状态</th>
+                                <th>创建时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="menu-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 字典管理 -->
+            <div class="page-container" id="page-dict">
+                <div class="page-header">
+                    <h2>字典管理</h2>
+                    <p class="page-desc">支持不涉及流程的字典配置</p>
+                </div>
+
+                <div class="dict-layout">
+                    <div class="dict-left">
+                        <div class="tree-header">
+                            <h3>字典类型</h3>
+                            <button class="btn btn-sm btn-primary"><i class="fa fa-plus"></i></button>
+                        </div>
+                        <div class="dict-list" id="dict-list">
+                            <!-- 字典类型列表 -->
+                        </div>
+                    </div>
+                    <div class="dict-right">
+                        <div class="dict-detail-header">
+                            <h3>用户性别 - 字典项</h3>
+                            <div class="detail-actions">
+                                <button class="btn btn-sm btn-primary"><i class="fa fa-plus"></i> 新增</button>
+                                <button class="btn btn-sm btn-default"><i class="fa fa-refresh"></i> 刷新缓存</button>
+                            </div>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>字典编码</th>
+                                    <th>字典标签</th>
+                                    <th>字典值</th>
+                                    <th>样式</th>
+                                    <th>排序</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>sys_user_sex_0</td>
+                                    <td>男</td>
+                                    <td>0</td>
+                                    <td><span class="tag tag-blue">primary</span></td>
+                                    <td>1</td>
+                                    <td><span class="status-tag status-success">启用</span></td>
+                                    <td><a class="link">编辑</a> <a class="link link-danger">删除</a></td>
+                                </tr>
+                                <tr>
+                                    <td>sys_user_sex_1</td>
+                                    <td>女</td>
+                                    <td>1</td>
+                                    <td><span class="tag tag-pink">danger</span></td>
+                                    <td>2</td>
+                                    <td><span class="status-tag status-success">启用</span></td>
+                                    <td><a class="link">编辑</a> <a class="link link-danger">删除</a></td>
+                                </tr>
+                                <tr>
+                                    <td>sys_user_sex_2</td>
+                                    <td>未知</td>
+                                    <td>2</td>
+                                    <td><span class="tag tag-gray">info</span></td>
+                                    <td>3</td>
+                                    <td><span class="status-tag status-success">启用</span></td>
+                                    <td><a class="link">编辑</a> <a class="link link-danger">删除</a></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 常见问题管理 -->
+            <div class="page-container" id="page-faq">
+                <div class="page-header">
+                    <h2>常见问题管理</h2>
+                    <p class="page-desc">按照应用维度配置常见问题及解答，支持定向或全局发送</p>
+                </div>
+
+                <div class="filter-card">
+                    <div class="filter-row">
+                        <div class="filter-item">
+                            <label>所属应用</label>
+                            <select>
+                                <option>全部应用</option>
+                                <option>运维管理平台</option>
+                                <option>项目管理系统</option>
+                                <option>数据分析平台</option>
+                                <option>移动办公APP</option>
+                            </select>
+                        </div>
+                        <div class="filter-item">
+                            <label>问题分类</label>
+                            <select>
+                                <option>全部分类</option>
+                                <option>账号问题</option>
+                                <option>功能使用</option>
+                                <option>系统问题</option>
+                            </select>
+                        </div>
+                        <div class="filter-item">
+                            <label>关键词</label>
+                            <input type="text" placeholder="搜索问题关键词">
+                        </div>
+                        <div class="filter-actions">
+                            <button class="btn btn-primary"><i class="fa fa-search"></i> 查询</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="toolbar">
+                    <button class="btn btn-primary"><i class="fa fa-plus"></i> 新增问题</button>
+                    <button class="btn btn-default"><i class="fa fa-send"></i> 发送通知</button>
+                </div>
+
+                <div class="faq-list" id="faq-list">
+                    <!-- FAQ列表 -->
+                </div>
+            </div>
+
+            <!-- 消息中心管理 -->
+            <div class="page-container" id="page-message">
+                <div class="page-header">
+                    <h2>消息中心管理</h2>
+                    <p class="page-desc">消息通知模板配置，站内信通知按照应用支持定向或全局发送</p>
+                </div>
+
+                <div class="tab-bar">
+                    <div class="tab-item active" data-tab="template">消息模板</div>
+                    <div class="tab-item" data-tab="send">消息发送</div>
+                    <div class="tab-item" data-tab="history">发送历史</div>
+                </div>
+
+                <div class="toolbar">
+                    <button class="btn btn-primary"><i class="fa fa-plus"></i> 新增模板</button>
+                    <button class="btn btn-default"><i class="fa fa-paper-plane"></i> 发送消息</button>
+                </div>
+
+                <div class="table-card">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>模板名称</th>
+                                <th>模板编码</th>
+                                <th>所属应用</th>
+                                <th>消息类型</th>
+                                <th>发送渠道</th>
+                                <th>使用次数</th>
+                                <th>状态</th>
+                                <th>创建时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="message-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 通用模态框 -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal" id="modal">
+            <div class="modal-header">
+                <h3 id="modal-title">标题</h3>
+                <button class="modal-close" id="modal-close"><i class="fa fa-times"></i></button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+            <div class="modal-footer" id="modal-footer"></div>
+        </div>
+    </div>
+
+    <!-- 轻提示 -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

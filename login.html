@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>统一登录 - 智慧能源管理平台</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #1890ff;
+            --primary-light: #40a9ff;
+            --primary-dark: #096dd9;
+            --primary-bg: #e6f4ff;
+            --primary-bg-light: #f0f8ff;
+            --text-primary: #1f2937;
+            --text-regular: #4b5563;
+            --text-secondary: #6b7280;
+            --border: #e5e7eb;
+            --border-light: #f3f4f6;
+        }
+        html, body { height: 100%; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(24,144,255,0.18), transparent 50%),
+                radial-gradient(circle at 80% 30%, rgba(64,169,255,0.12), transparent 45%),
+                radial-gradient(circle at 50% 90%, rgba(24,144,255,0.10), transparent 50%),
+                linear-gradient(135deg, #e6f4ff 0%, #f0f8ff 50%, #ffffff 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-primary);
+            position: relative;
+            overflow: hidden;
+        }
+        /* 装饰性几何元素 */
+        body::before, body::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(24,144,255,0.12), rgba(64,169,255,0.05));
+            filter: blur(2px);
+            pointer-events: none;
+        }
+        body::before {
+            width: 480px; height: 480px;
+            top: -160px; right: -120px;
+        }
+        body::after {
+            width: 360px; height: 360px;
+            bottom: -120px; left: -100px;
+            background: linear-gradient(135deg, rgba(82,196,26,0.10), rgba(24,144,255,0.05));
+        }
+        .login-wrap {
+            display: flex;
+            width: 960px;
+            max-width: calc(100% - 32px);
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(24, 144, 255, 0.18), 0 6px 18px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+        }
+        /* 左侧品牌区 */
+        .brand-panel {
+            flex: 1.05;
+            background:
+                radial-gradient(circle at 80% 20%, rgba(255,255,255,0.18), transparent 50%),
+                linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+            color: #fff;
+            padding: 56px 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+        .brand-panel::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+        }
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            position: relative;
+        }
+        .brand-logo .logo-icon {
+            width: 40px; height: 40px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.18);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            backdrop-filter: blur(4px);
+        }
+        .brand-content { position: relative; }
+        .brand-content h1 {
+            font-size: 30px;
+            font-weight: 700;
+            line-height: 1.4;
+            margin-bottom: 14px;
+            letter-spacing: 0.5px;
+        }
+        .brand-content p {
+            font-size: 14px;
+            line-height: 1.8;
+            opacity: 0.86;
+            max-width: 360px;
+        }
+        .brand-features {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            position: relative;
+        }
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            opacity: 0.92;
+        }
+        .feature-item .feat-icon {
+            width: 30px; height: 30px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.16);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px;
+        }
+        .brand-footer {
+            font-size: 12px;
+            opacity: 0.7;
+            position: relative;
+        }
+
+        /* 右侧表单区 */
+        .form-panel {
+            flex: 1;
+            padding: 56px 56px 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .form-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+        .form-sub {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-regular);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .input-wrap {
+            position: relative;
+        }
+        .input-wrap .input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        .input-wrap input {
+            width: 100%;
+            height: 44px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0 14px 0 42px;
+            font-size: 14px;
+            color: var(--text-primary);
+            background: #fafcff;
+            transition: all 0.25s;
+            outline: none;
+        }
+        .input-wrap input:focus {
+            border-color: var(--primary);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(24, 144, 255, 0.12);
+        }
+        .input-wrap .toggle-pwd {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 14px;
+            background: none;
+            border: 0;
+        }
+        .input-wrap .toggle-pwd:hover { color: var(--primary); }
+        .form-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 4px 0 24px;
+            font-size: 13px;
+        }
+        .checkbox-line {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            color: var(--text-regular);
+            user-select: none;
+        }
+        .checkbox-line input { accent-color: var(--primary); width: 14px; height: 14px; }
+        .forgot-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 13px;
+        }
+        .forgot-link:hover { text-decoration: underline; }
+        .login-btn {
+            width: 100%;
+            height: 46px;
+            border: 0;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.25s;
+            box-shadow: 0 6px 16px rgba(24, 144, 255, 0.32);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .login-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 22px rgba(24, 144, 255, 0.42);
+        }
+        .login-btn:active { transform: translateY(0); }
+        .login-btn:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+
+        .alt-login {
+            margin-top: 24px;
+            text-align: center;
+        }
+        .alt-login .alt-title {
+            font-size: 12px;
+            color: var(--text-secondary);
+            position: relative;
+            margin-bottom: 14px;
+        }
+        .alt-login .alt-title::before, .alt-login .alt-title::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 30%;
+            height: 1px;
+            background: var(--border-light);
+        }
+        .alt-login .alt-title::before { left: 0; }
+        .alt-login .alt-title::after { right: 0; }
+        .alt-icons {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+        }
+        .alt-icons .alt-icon {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 16px;
+        }
+        .alt-icons .alt-icon:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--primary-bg-light);
+            transform: translateY(-2px);
+        }
+
+        .demo-tip {
+            margin-top: 22px;
+            padding: 10px 14px;
+            background: var(--primary-bg-light);
+            border: 1px dashed var(--primary);
+            border-radius: 6px;
+            font-size: 12px;
+            color: var(--text-regular);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .demo-tip i { color: var(--primary); }
+
+        .form-foot {
+            margin-top: 28px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fff;
+            color: var(--text-primary);
+            padding: 12px 22px;
+            border-radius: 8px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.14);
+            border-left: 3px solid var(--primary);
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+            pointer-events: none;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(8px); }
+        .toast.error { border-left-color: #ff4d4f; }
+        .toast.error i { color: #ff4d4f; }
+        .toast.success { border-left-color: #52c41a; }
+        .toast.success i { color: #52c41a; }
+        .toast i { font-size: 16px; }
+
+        @media (max-width: 760px) {
+            .login-wrap { flex-direction: column; width: 100%; border-radius: 0; }
+            .brand-panel { padding: 40px 32px; }
+            .form-panel { padding: 40px 32px 32px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-wrap">
+        <!-- 左侧品牌 -->
+        <div class="brand-panel">
+            <div class="brand-logo">
+                <div class="logo-icon"><i class="fa fa-bolt"></i></div>
+                <span>智慧能源管理平台</span>
+            </div>
+            <div class="brand-content">
+                <h1>构建数字能源<br>驱动业务创新</h1>
+                <p>覆盖资产运营、场景应用、平台管理的一体化门户，让数据在企业内自由流转。</p>
+            </div>
+            <div class="brand-features">
+                <div class="feature-item">
+                    <div class="feat-icon"><i class="fa fa-shield"></i></div>
+                    <span>集团多级权限 · 数据隔离安全可控</span>
+                </div>
+                <div class="feature-item">
+                    <div class="feat-icon"><i class="fa fa-cubes"></i></div>
+                    <span>多应用统一入口 · 一次登录全网通行</span>
+                </div>
+                <div class="feature-item">
+                    <div class="feat-icon"><i class="fa fa-line-chart"></i></div>
+                    <span>业务运营全景可视化 · 决策有数可依</span>
+                </div>
+            </div>
+            <div class="brand-footer">© 2026 智慧能源管理平台 · v1.0.0</div>
+        </div>
+
+        <!-- 右侧表单 -->
+        <div class="form-panel">
+            <h2 class="form-title">统一登录</h2>
+            <p class="form-sub">请使用您的账号登录系统</p>
+
+            <form id="loginForm" autocomplete="off">
+                <div class="form-group">
+                    <label for="username">用户名</label>
+                    <div class="input-wrap">
+                        <i class="fa fa-user input-icon"></i>
+                        <input type="text" id="username" name="username" placeholder="请输入用户名" autocomplete="off">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <div class="input-wrap">
+                        <i class="fa fa-lock input-icon"></i>
+                        <input type="password" id="password" name="password" placeholder="请输入密码" autocomplete="new-password">
+                        <button type="button" class="toggle-pwd" id="togglePwd" tabindex="-1" title="显示密码">
+                            <i class="fa fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label class="checkbox-line">
+                        <input type="checkbox" id="remember">
+                        <span>记住我</span>
+                    </label>
+                    <a href="javascript:void(0)" class="forgot-link" onclick="showToast('请联系系统管理员重置密码', 'error')">忘记密码？</a>
+                </div>
+                <button type="submit" class="login-btn" id="loginBtn">
+                    <i class="fa fa-sign-in"></i> 登 录
+                </button>
+                <div class="demo-tip">
+                    <i class="fa fa-info-circle"></i>
+                    <span>演示账号：任意非空用户名 + 任意密码即可登录</span>
+                </div>
+            </form>
+
+            <div class="alt-login">
+                <div class="alt-title">其他登录方式</div>
+                <div class="alt-icons">
+                    <a class="alt-icon" title="企业微信" onclick="showToast('企业微信 SSO 接入中', 'error')"><i class="fa fa-weixin"></i></a>
+                    <a class="alt-icon" title="钉钉" onclick="showToast('钉钉 SSO 接入中', 'error')"><i class="fa fa-comments"></i></a>
+                    <a class="alt-icon" title="飞书" onclick="showToast('飞书 SSO 接入中', 'error')"><i class="fa fa-paper-plane"></i></a>
+                </div>
+            </div>
+            <div class="form-foot">登录即代表您同意《用户协议》和《隐私政策》</div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"><i class="fa fa-info-circle"></i><span id="toastText">提示</span></div>
+
+    <script>
+        // 若已登录则直接跳到中间页
+        if (localStorage.getItem('wb_authed') === '1') {
+            window.location.replace('portal.html');
+        }
+
+        // 密码可见切换
+        const togglePwd = document.getElementById('togglePwd');
+        const pwdInput = document.getElementById('password');
+        togglePwd.addEventListener('click', () => {
+            if (pwdInput.type === 'password') {
+                pwdInput.type = 'text';
+                togglePwd.innerHTML = '<i class="fa fa-eye-slash"></i>';
+            } else {
+                pwdInput.type = 'password';
+                togglePwd.innerHTML = '<i class="fa fa-eye"></i>';
+            }
+        });
+
+        // 记住我：回填上次用户名
+        const remembered = localStorage.getItem('wb_remember_user');
+        if (remembered) {
+            document.getElementById('username').value = remembered;
+            document.getElementById('remember').checked = true;
+        }
+
+        // 表单提交
+        document.getElementById('loginForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const remember = document.getElementById('remember').checked;
+
+            if (!username) { showToast('请输入用户名', 'error'); return; }
+            if (!password) { showToast('请输入密码', 'error'); return; }
+            if (password.length < 3) { showToast('密码长度不能少于 3 位', 'error'); return; }
+
+            const btn = document.getElementById('loginBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> 登录中...';
+
+            setTimeout(() => {
+                localStorage.setItem('wb_authed', '1');
+                localStorage.setItem('wb_user', username);
+                if (remember) localStorage.setItem('wb_remember_user', username);
+                else localStorage.removeItem('wb_remember_user');
+                localStorage.setItem('wb_login_time', new Date().toISOString());
+
+                showToast('登录成功，正在进入门户...', 'success');
+                setTimeout(() => window.location.replace('portal.html'), 600);
+            }, 600);
+        });
+
+        function showToast(text, type) {
+            const toast = document.getElementById('toast');
+            const iconMap = { success: 'check-circle', error: 'exclamation-circle', info: 'info-circle' };
+            document.getElementById('toastText').textContent = text;
+            toast.className = 'toast show ' + (type || 'info');
+            toast.querySelector('i').className = 'fa fa-' + (iconMap[type] || 'info-circle');
+            clearTimeout(toast._t);
+            toast._t = setTimeout(() => toast.className = 'toast ' + (type || 'info'), 2400);
+        }
+
+        // Enter 键自动聚焦下一个字段
+        document.getElementById('username').addEventListener('keydown', e => {
+            if (e.key === 'Enter') { e.preventDefault(); document.getElementById('password').focus(); }
+        });
+    </script>
+</body>
+</html>
